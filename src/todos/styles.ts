@@ -2509,27 +2509,26 @@ export function todoStyles(css: TodoKit['lit']['css']): CSSResult {
       touch-action: pan-y pinch-zoom;
     }
 
-    /* The list bar (list-tabs.ts): under Lists, a row of the shown lists, each a 44px target at
-       least sharing the row's width, so six lists and All fit a sidebar's width without a
-       scrollbar to fight the swipe; a narrower sidebar wraps them onto a second row rather than
-       scroll. Each is its list's mark on a disc tinted in its color, its open count at the
-       disc's corner; the one shown is ringed and underlined in its color. The tint is an opacity
-       over the color rather than color-mix(), which older browsers lack. */
+    /* The list bar (list-tabs.ts): under Lists, one row of the shown lists that never wraps or
+       scrolls, so no scrollbar fights the swipe. Its targets are 44px tall and meet edge to edge,
+       sharing the row's width, up to 72px each: six lists and All in the sidebar's 256px to 320px
+       take about 34px to 44px each, with no dead space between them. Each is its list's mark on a
+       disc tinted in its color, its open count at the disc's corner; the one shown is ringed and
+       underlined in its color. The tint is an opacity over the color rather than color-mix(),
+       which older browsers lack. */
     .todo-sb-tabs {
       display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin: 0 var(--todo-sb-tab-inset) var(--todo-sb-tab-after);
+      margin: 0 4px var(--todo-sb-tab-after);
     }
 
     .todo-sb-tab {
       --calendar-card-todo-ring: var(--primary-color);
       position: relative;
       display: inline-flex;
-      flex: 1 1 44px;
+      flex: 1 1 0;
       align-items: center;
       justify-content: center;
-      min-inline-size: 44px;
+      min-inline-size: 0;
       max-inline-size: 72px;
       min-block-size: 44px;
       padding: 0;
@@ -2562,8 +2561,9 @@ export function todoStyles(css: TodoKit['lit']['css']): CSSResult {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      inline-size: 32px;
-      block-size: 32px;
+      flex: none;
+      inline-size: 30px;
+      block-size: 30px;
       border-radius: 50%;
       --todo-mark: 20px;
     }
@@ -2603,8 +2603,8 @@ export function todoStyles(css: TodoKit['lit']['css']): CSSResult {
 
     .todo-sb-tab-count {
       position: absolute;
-      inset-block-start: 1px;
-      inset-inline-end: 2px;
+      inset-block-start: 0;
+      inset-inline-end: 0;
       box-sizing: border-box;
       min-inline-size: 18px;
       block-size: 18px;

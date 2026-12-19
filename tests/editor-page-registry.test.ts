@@ -627,7 +627,15 @@ const APPROVED_MAP: ReadonlyArray<
     'To-dos',
     'Sidebar',
     '',
-    ['card:todos.sidebar E', 'card:todos.sidebar_mode A', 'card:todos.sidebar_min_rows A'],
+    [
+      'card:todos.sidebar E',
+      'card:todos.sidebar_mode A',
+      'card:todos.sidebar_min_rows A',
+      'card:todos.sidebar_list_tabs A',
+      'card:todos.sidebar_list_tabs_all W',
+      'card:todos.sidebar_list_default W',
+      'card:todos.sidebar_list_swipe W',
+    ],
   ],
   ['To-dos', 'To-dos View', '', ['card:todos.view_in A', 'card:todos.show_notes A']],
   [
@@ -814,8 +822,8 @@ describe('the page registry places every built field exactly once', () => {
         `${WORKSPACES.length} workspaces; ${PLACED.length} placements.`,
     );
     expect(WORKSPACES).toHaveLength(5);
-    expect(BUILT.size).toBe(301);
-    expect(PLACED).toHaveLength(301);
+    expect(BUILT.size).toBe(305);
+    expect(PLACED).toHaveLength(305);
   });
 
   it('has no field built but unplaced', () => {
@@ -1031,7 +1039,7 @@ describe('the page registry is consistent with itself', () => {
 
   it('names a mode control on the same page for every mode value', () => {
     const modes = PLACED.filter(({ appearance }) => modeControls(appearance).length > 0);
-    expect(modes).toHaveLength(26);
+    expect(modes).toHaveLength(29);
     for (const { id, appearance, page } of modes) {
       for (const control of modeControls(appearance)) {
         expect(PLACED.find((placed) => placed.id === control)?.page, `${id} with ${control}`).toBe(

@@ -40,6 +40,18 @@ import {
 } from './fill';
 import { ICON_CHEVRON, ICON_PLUS } from './icons';
 import type { TodoHost, TodoSurfaceHandle } from './kit';
+import {
+  ALL_LISTS,
+  type ListSwipe,
+  listTabsOn,
+  listsUnder,
+  renderListTabs,
+  resolveTab,
+  stepTab,
+  swipeAbandoned,
+  swipeStep,
+  tabKeys,
+} from './list-tabs';
 import type { ListModel, Model, RowModel } from './model';
 import { createRowMotion, leaving } from './motion';
 import { createPeek, leftPeek, peekWords, sectionRoute } from './peek';
@@ -233,6 +245,13 @@ export function createSidebar(
   >();
   let pointerDown: { id: number; type: string } | undefined;
   let swipe: { x: number; y: number; side: -1 | 1; from: HTMLElement; to: HTMLElement } | undefined;
+  /** A swipe across the list bar's lists, where one is under way (`list-tabs.ts`). */
+  let listSwipe: ListSwipe | undefined;
+  /**
+   * The list bar's tab a viewer picked: read from the device the first time it is asked for, so a
+   * sidebar made again draws the one last picked, and `null` where none was.
+   */
+  let pickedTab: string | null | undefined;
   /**
    * Popovers of the sidebar's open now, each holding it: a to-do's details, an add, a block's peek,
    * and a to-do's details opened from that peek, above it.
@@ -321,6 +340,26 @@ export function createSidebar(
       host.inert() ? host.setup().sidebarMode : (chosen() ?? host.setup().sidebarMode),
       model,
     );
+
+  /**
+   * The list bar's tabs and the one it shows, where Lists mode draws it: the author's default
+   * while the card is edited, else the viewer's pick, else the author's.
+   *
+   * @param lists - The shown lists
+   * @returns The tabs and the one shown, or undefined where no bar is drawn
+   */
+  const tabsOf = (lists: readonly ListModel[]) => {
+    const todos = session.todos();
+    if (!listTabsOn(todos, lists)) return undefined;
+    if (pickedTab === undefined) pickedTab = session.stored().sidebarList ?? null;
+    const keys = tabKeys(todos, lists);
+    const wanted = host.inert() ? undefined : (pickedTab ?? undefined);
+    return { keys, shown: resolveTab(keys, wanted, todos.sidebar_list_default) };
+  };
+
+  /** Whether a swipe steps through the list bar, which leaves Today and Lists to their tabs. */
+  const swipesLists = (lists: readonly ListModel[]) =>
+    listTabsOn(session.todos(), lists) && session.todos().sidebar_list_swipe;
 
   //---------------------------------------------------------------------------
   // THE HOLD (spec §6.6)
@@ -1058,9 +1097,31 @@ export function createSidebar(
     host.requestUpdate();
   };
 
+  /**
+   * Shows a tab of the list bar, remembered on the device; the sidebar is shared out again at
+   * once, the tab's lists arriving from its side.
+   *
+   * @param next - The tab
+   * @param side - The side it sits on, from the tab shown
+   */
+  const chooseTab = (next: string, side?: -1 | 1) => {
+    if (host.inert()) return;
+    const tabs = tabsOf(shownLists(session.model(), new Set(host.hiddenLists())));
+    if (!tabs || next === tabs.shown || !tabs.keys.includes(next)) return;
+    modeMotion?.cancel();
+    modeArrival = side;
+    pickedTab = next;
+    if (next !== ALL_LISTS) revealKey = undefined;
+    host.store({ sidebarList: next });
+    motion.skip();
+    release();
+    host.requestUpdate();
+  };
+
   function clearSwipe(): void {
-    if (!swipe) return;
+    if (!swipe && !listSwipe) return;
     swipe = undefined;
+    listSwipe = undefined;
     document.removeEventListener('pointerdown', secondContact, true);
     document.removeEventListener('pointermove', trackSwipe, true);
   }
@@ -1070,6 +1131,10 @@ export function createSidebar(
   }
 
   function trackSwipe(ev: PointerEvent): void {
+    if (listSwipe && ev.pointerId === pointerDown?.id) {
+      if (swipeAbandoned(listSwipe, ev.clientX, ev.clientY, TOUCH_SLOP, ratio)) clearSwipe();
+      return;
+    }
     if (!swipe || ev.pointerId !== pointerDown?.id) return;
     const x = ev.clientX - swipe.x;
     const y = ev.clientY - swipe.y;
@@ -1082,6 +1147,7 @@ export function createSidebar(
   function stopPointer(ev?: PointerEvent): void {
     if (pointerDown === undefined || (ev && ev.pointerId !== pointerDown.id)) return;
     const gesture = swipe;
+    const across = listSwipe;
     clearSwipe();
     pointerDown = undefined;
     document.removeEventListener('pointerup', stopPointer, true);
@@ -1101,6 +1167,29 @@ export function createSidebar(
       ) {
         rowDrag.swallowClick();
         chooseMode(to.dataset.mode === 'today' ? 'today' : 'lists', to);
+      }
+    }
+    if (ev?.type === 'pointerup' && across && !host.inert() && !rowDrag.busy()) {
+      const bar = root()?.querySelector<HTMLElement>('.todo-sb-tabs');
+      const step = bar
+        ? swipeStep(
+            across,
+            ev.clientX,
+            ev.clientY,
+            distance,
+            ratio,
+            getComputedStyle(bar).direction === 'rtl',
+          )
+        : 0;
+      const tabs = step && tabsOf(shownLists(session.model(), new Set(host.hiddenLists())));
+      const next = tabs ? stepTab(tabs.keys, tabs.shown, step as -1 | 1) : undefined;
+      if (next !== undefined) {
+        rowDrag.swallowClick();
+        const from = bar!.querySelector('.todo-sb-tab[aria-pressed="true"]');
+        chooseTab(
+          next,
+          kit.switchSide(from, bar!.querySelector(`[data-tab="${CSS.escape(next)}"]`)),
+        );
       }
     }
   }
@@ -1126,6 +1215,15 @@ export function createSidebar(
       ev.clientX < edge ||
       ev.clientX > window.innerWidth - edge
     ) {
+      return;
+    }
+    // Where a swipe steps through the list bar, it never switches Today and Lists.
+    const model = session.todos().sidebar_list_tabs ? session.model() : undefined;
+    if (model && swipesLists(shownLists(model, new Set(host.hiddenLists())))) {
+      if (modeOf(model) !== 'lists') return;
+      listSwipe = { x: ev.clientX, y: ev.clientY };
+      document.addEventListener('pointerdown', secondContact, true);
+      document.addEventListener('pointermove', trackSwipe, true);
       return;
     }
     const surface = root();
@@ -1653,6 +1751,14 @@ export function createSidebar(
     reveal(row) {
       revealKey = row.key;
       chooseMode('lists');
+      // A list bar showing another list shows the pick's for now, without remembering it.
+      const tabs = session.todos().sidebar_list_tabs
+        ? tabsOf(shownLists(session.model(), new Set(host.hiddenLists())))
+        : undefined;
+      if (tabs && tabs.shown !== ALL_LISTS && tabs.shown !== row.listId) {
+        modeArrival = undefined;
+        pickedTab = row.listId;
+      }
       // A pick arrives at its row, which is ringed and focused: nothing under it fades in.
       release();
       host.requestUpdate();
@@ -1666,7 +1772,14 @@ export function createSidebar(
 
     differs: () => {
       const model = session.model();
-      return modeOf(model) !== drawnAs(host.setup().sidebarMode, model);
+      if (modeOf(model) !== drawnAs(host.setup().sidebarMode, model)) return true;
+      const tabs = session.todos().sidebar_list_tabs
+        ? tabsOf(shownLists(model, new Set(host.hiddenLists())))
+        : undefined;
+      return (
+        !!tabs &&
+        tabs.shown !== resolveTab(tabs.keys, undefined, session.todos().sidebar_list_default)
+      );
     },
 
     render(): TemplateResult {
@@ -1680,7 +1793,11 @@ export function createSidebar(
       const today = offersToday(model);
       const mode = modeOf(model);
       const reachable = host.setup().reachable;
-      const blocks = lists.length ? blocksToDraw(model, mode, lists) : [];
+      // Under the list bar, Lists mode draws the tab's lists alone (`list-tabs.ts`).
+      const tabs = mode === 'lists' ? tabsOf(lists) : undefined;
+      const drawnLists = tabs ? listsUnder(lists, tabs.shown) : lists;
+      const swipeLists = !host.inert() && swipesLists(lists);
+      const blocks = lists.length ? blocksToDraw(model, mode, drawnLists) : [];
       if (!lists.length) plan = undefined;
       // The line mode and row height the plan was made with, held with it (spec §6.6).
       const one = plan ? plan.one : mode === 'lists' && !twoLine;
@@ -1694,7 +1811,7 @@ export function createSidebar(
         mode === 'lists'
           ? [
               ...new Set(
-                lists.flatMap((list) =>
+                drawnLists.flatMap((list) =>
                   list.rows.filter((row) => !row.done).map((row) => dueWord(row)),
                 ),
               ),
@@ -1704,7 +1821,7 @@ export function createSidebar(
         mode === 'lists'
           ? [
               ...new Set(
-                lists.flatMap((list) =>
+                drawnLists.flatMap((list) =>
                   list.rows
                     .filter((row) => !row.done && row.due.overdue)
                     .map((row) => dueWord(row, true)),
@@ -1723,7 +1840,7 @@ export function createSidebar(
       const old = version !== null && !atLeast(version, WRITES_FROM);
       const n = todayCount(lists);
       return html`<div
-        class=${`todo-surface todo-sb ${one ? 'one-line' : 'two-line'}${densityOf(todos) === 'compact' ? ' density-compact' : ''}${easeFit ? ' todo-sb-ease' : ''}${readings ? '' : ' unmeasured'}${today && !host.inert() ? ' swipe-modes' : ''}`}
+        class=${`todo-surface todo-sb ${one ? 'one-line' : 'two-line'}${densityOf(todos) === 'compact' ? ' density-compact' : ''}${easeFit ? ' todo-sb-ease' : ''}${readings ? '' : ' unmeasured'}${today && !host.inert() && !swipeLists ? ' swipe-modes' : ''}${swipeLists && mode === 'lists' ? ' swipe-lists' : ''}`}
         style=${styleMap({
           '--todo-sb-row': px(rowPx ?? 0),
           '--todo-sb-give-row': px(give.row),
@@ -1793,6 +1910,18 @@ export function createSidebar(
                 </button>
               </div>`
             : html`<h2 class="todo-sb-title">${s.lists}</h2>`
+        }${
+          tabs
+            ? renderListTabs(session, lists, tabs.keys, tabs.shown, (key, tab) =>
+                chooseTab(
+                  key,
+                  kit.switchSide(
+                    tab.parentElement?.querySelector('[aria-pressed="true"]') ?? null,
+                    tab,
+                  ),
+                ),
+              )
+            : nothing
         }
         <div class="todo-sb-scroll">
           ${probes(model)}

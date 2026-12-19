@@ -111,6 +111,10 @@ describe('resolveTodos', () => {
       sidebar: 'auto',
       sidebar_mode: 'lists',
       sidebar_min_rows: 1,
+      sidebar_list_tabs: false,
+      sidebar_list_tabs_all: true,
+      sidebar_list_swipe: true,
+      sidebar_list_default: 'all',
       sidebar_density: 'default',
       sidebar_list_name_font_size: undefined,
       sidebar_list_name_color: undefined,
@@ -133,6 +137,10 @@ describe('resolveTodos', () => {
       sidebar: 'closed',
       sidebar_mode: 'today',
       sidebar_min_rows: 5,
+      sidebar_list_tabs: true,
+      sidebar_list_tabs_all: false,
+      sidebar_list_swipe: false,
+      sidebar_list_default: 'todo.chores',
       sidebar_density: 'compact',
       sidebar_list_name_font_size: '1.1em',
       sidebar_list_name_color: 'var(--primary-color)',
@@ -193,6 +201,30 @@ describe('resolveTodos', () => {
   ])('reads sidebar_min_rows %s as %s, with a warning where it changes', (value, read) => {
     expect(resolveTodos({ sidebar_min_rows: value }, warn).sidebar_min_rows).toBe(read);
     expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads the list bar’s options of the wrong kind as their defaults, with a warning', () => {
+    const read = resolveTodos(
+      {
+        sidebar_list_tabs: 'yes',
+        sidebar_list_tabs_all: 0,
+        sidebar_list_swipe: null,
+        sidebar_list_default: 'calendar.anna',
+      },
+      warn,
+    );
+    expect([
+      read.sidebar_list_tabs,
+      read.sidebar_list_tabs_all,
+      read.sidebar_list_swipe,
+      read.sidebar_list_default,
+    ]).toEqual([false, true, true, 'all']);
+    expect(warn).toHaveBeenCalledTimes(4);
+  });
+
+  it.each(['all', 'todo.chores'])('keeps sidebar_list_default %s, silently', (value) => {
+    expect(resolveTodos({ sidebar_list_default: value }, warn).sidebar_list_default).toBe(value);
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('reads a malformed lock as on, with a warning, so a wall card never looks locked', () => {

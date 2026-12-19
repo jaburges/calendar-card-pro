@@ -126,6 +126,8 @@ const KIT_SHAPES: Readonly<Record<number, readonly string[]>> = {
   43: ['83765d62a357657b'],
   // The Day Panel owns the live region for check-offs made in it.
   44: ['41cf76b541122b96'],
+  // The device remembers the sidebar list bar's tab beside its mode (`TodoChoice.sidebarList`).
+  45: ['70a67b1e139ccbee'],
 };
 
 describe('the kit version', () => {

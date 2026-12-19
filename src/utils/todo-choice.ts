@@ -27,6 +27,8 @@ export interface TodoChoice {
   /** Whether the sidebar is open, read only while the sidebar button is drawn. */
   sidebarOpen?: boolean;
   sidebarMode?: 'lists' | 'today';
+  /** What the sidebar's list bar shows: `all`, or a list's id (`todos.sidebar_list_tabs`). */
+  sidebarList?: string;
   /** The lists the filter hides. */
   hiddenLists?: string[];
   /** The To-dos view's destination: `today`, `scheduled`, `all`, `completed` or `list:` and an id. */

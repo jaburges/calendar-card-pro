@@ -2502,9 +2502,135 @@ export function todoStyles(css: TodoKit['lit']['css']): CSSResult {
     }
 
     .todo-sb.swipe-modes,
-    .todo-sb.swipe-modes .todo-sb-scroll {
+    .todo-sb.swipe-modes .todo-sb-scroll,
+    .todo-sb.swipe-lists,
+    .todo-sb.swipe-lists .todo-sb-scroll {
       touch-action: pan-y;
       touch-action: pan-y pinch-zoom;
+    }
+
+    /* The list bar (list-tabs.ts): under Lists, a row of the shown lists, each a 44px target at
+       least sharing the row's width, so six lists and All fit a sidebar's width without a
+       scrollbar to fight the swipe; a narrower sidebar wraps them onto a second row rather than
+       scroll. Each is its list's mark on a disc tinted in its color, its open count at the
+       disc's corner; the one shown is ringed and underlined in its color. The tint is an opacity
+       over the color rather than color-mix(), which older browsers lack. */
+    .todo-sb-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 0 var(--todo-sb-tab-inset) var(--todo-sb-tab-after);
+    }
+
+    .todo-sb-tab {
+      --calendar-card-todo-ring: var(--primary-color);
+      position: relative;
+      display: inline-flex;
+      flex: 1 1 44px;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 44px;
+      max-inline-size: 72px;
+      min-block-size: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: none;
+      color: var(--calendar-card-todo-ring);
+      font: inherit;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .todo-sb-tab::after {
+      content: '';
+      position: absolute;
+      inset-inline: 8px;
+      inset-block-end: 1px;
+      block-size: 3px;
+      border-radius: 2px;
+      background: var(--calendar-card-todo-ring);
+      opacity: 0;
+    }
+
+    .todo-sb-tab[aria-pressed='true']::after {
+      opacity: 1;
+    }
+
+    .todo-sb-tab-icon {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      inline-size: 32px;
+      block-size: 32px;
+      border-radius: 50%;
+      --todo-mark: 20px;
+    }
+
+    .todo-sb-tab-icon::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--calendar-card-todo-ring);
+      opacity: 0.16;
+    }
+
+    .todo-sb-tab[aria-pressed='true'] .todo-sb-tab-icon::before {
+      opacity: 0.3;
+    }
+
+    .todo-sb-tab[aria-pressed='true'] .todo-sb-tab-icon {
+      box-shadow: 0 0 0 2px var(--calendar-card-todo-ring);
+    }
+
+    .todo-sb-tab-icon > * {
+      position: relative;
+    }
+
+    .todo-sb-tab-icon > .todo-icon {
+      inline-size: 20px;
+      block-size: 20px;
+      fill: currentcolor;
+    }
+
+    .todo-sb-tab-initial {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .todo-sb-tab-count {
+      position: absolute;
+      inset-block-start: 1px;
+      inset-inline-end: 2px;
+      box-sizing: border-box;
+      min-inline-size: 18px;
+      block-size: 18px;
+      padding: 0 4px;
+      border-radius: 9px;
+      background: var(--calendar-card-todo-ring);
+      color: var(--text-primary-color, #fff);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 18px;
+      text-align: center;
+    }
+
+    .todo-sb-tab-count.todo-sb-tab-overdue {
+      background: var(--calendar-card-todo-overdue, var(--todo-overdue-ink));
+    }
+
+    .todo-sb-tab:focus-visible {
+      outline: 2px solid var(--calendar-card-focus-ring-color);
+      outline-offset: -2px;
+    }
+
+    @media (hover: hover) {
+      .todo-sb-tab:not([aria-pressed='true']):hover .todo-sb-tab-icon::before {
+        opacity: 0.24;
+      }
     }
 
     .todo-sb.unmeasured .todo-sb-block,

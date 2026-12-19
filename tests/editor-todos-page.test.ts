@@ -126,12 +126,16 @@ describe('the To-dos page on a card with a list and a calendar', () => {
       'In the Calendar',
       'Changing To-dos',
     ]);
-    // Every setting the page holds, Show and Minimum Rows folded until opened, and the Sidebar
+    // Every setting the page holds, Show, Minimum Rows and the list bar's folded until opened, and the Sidebar
     // Button's row, which says the toolbar is off here (spec §18.3).
     expect(drawn(group(editor, 'heading.todos_sidebar'))).toEqual([
       'card:todos.sidebar',
       'card:todos.sidebar_mode',
       'card:todos.sidebar_min_rows',
+      'card:todos.sidebar_list_tabs',
+      'card:todos.sidebar_list_tabs_all',
+      'card:todos.sidebar_list_default',
+      'card:todos.sidebar_list_swipe',
       '→ card:toolbar.todos',
     ]);
     expect(
@@ -155,6 +159,10 @@ describe('the To-dos page on a card with a list and a calendar', () => {
       'card:todos.sidebar',
       'card:todos.sidebar_mode',
       'card:todos.sidebar_min_rows',
+      'card:todos.sidebar_list_tabs',
+      'card:todos.sidebar_list_tabs_all',
+      'card:todos.sidebar_list_default',
+      'card:todos.sidebar_list_swipe',
       '→ card:toolbar.todos',
     ]);
     const row = editor.shadowRoot!.querySelector<HTMLElement>(

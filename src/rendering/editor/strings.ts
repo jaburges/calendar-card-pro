@@ -1730,6 +1730,19 @@ export const EDITOR_STRINGS: Readonly<Record<string, string>> = {
   'todos.sidebar_min_rows.helper':
     'Each list in Lists mode, and each section in Today mode, keeps at least this many rows before the sidebar scrolls.',
   'todos.sidebar_min_rows.aliases': 'rows, items per list, how many',
+  'todos.sidebar_list_tabs': 'List Bar',
+  'todos.sidebar_list_tabs.helper':
+    'Lists mode shows a bar of your lists, each in its color with its label and open count. Tap one to show that list alone, at the sidebar’s full height.',
+  'todos.sidebar_list_tabs.aliases': 'tabs, icons, pills, one list, filter lists',
+  'todos.sidebar_list_tabs_all': 'Offer All',
+  'todos.sidebar_list_tabs_all.helper':
+    'The bar starts with All, which shows every list together as Lists mode does without the bar.',
+  'todos.sidebar_list_default': 'Starting List',
+  'todos.sidebar_list_default.helper':
+    'What the bar shows until a viewer picks; each device then remembers its own pick. Leave empty for All, or the first list where All is not offered.',
+  'todos.sidebar_list_swipe': 'Swipe Between Lists',
+  'todos.sidebar_list_swipe.helper':
+    'A swipe across Lists mode moves through the bar. Today and Lists are then switched by their tabs only.',
   'todos.view_in': 'Offered On',
   'todos.view_in.helper':
     'Full Size Only keeps the To-dos view, and To-dos in the switcher, for the card opened full size. The card itself then shows its to-dos on its days and in the sidebar.',

@@ -1491,6 +1491,20 @@ export interface TodosConfig {
    * scrolls, 1 to 10.
    */
   sidebar_min_rows?: number;
+  /**
+   * Whether Lists mode draws a bar of its lists over them, each in its color with its label and
+   * open count, a press on one showing that list alone.
+   */
+  sidebar_list_tabs?: boolean;
+  /** Whether that bar offers All first, which shows every list as Lists mode does without it. */
+  sidebar_list_tabs_all?: boolean;
+  /**
+   * Whether a swipe across Lists mode steps through the bar's lists, rather than switching to
+   * Today; Today and Lists are then switched by their tabs alone.
+   */
+  sidebar_list_swipe?: boolean;
+  /** What the bar shows until a viewer picks: `all`, or a list's `todo.*` id. */
+  sidebar_list_default?: string;
   /** How dense the sidebar and the To-dos view's list rail are. */
   sidebar_density?: TodoSidebarDensity;
   /** A list's name in the sidebar and the rail, and Today mode's section headings: any length. */

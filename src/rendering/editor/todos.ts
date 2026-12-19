@@ -12,6 +12,7 @@ import * as Config from '../../config/config';
 import { NO_TODOS, type TodoSetup, resolveTodoSetup } from '../../config/todo-config';
 import type * as Types from '../../config/types';
 import { VIEWS } from '../../config/views';
+import { normalizeTodoLists } from '../../todos/config';
 import * as Helpers from '../../utils/helpers';
 
 /**
@@ -86,6 +87,17 @@ export function todoOnly(config: Readonly<Types.Config>): boolean {
   return resolveTodoSetup({}, config).kind === 'todo-only';
 }
 
+/**
+ * The lists the card holds, by id, in the order written: what the list bar's Starting List may
+ * name (`todos.sidebar_list_default`).
+ *
+ * @param config - Merged configuration
+ * @returns Each list's `todo.*` id
+ */
+export function todoListIds(config: Readonly<Types.Config>): string[] {
+  return normalizeTodoLists(config.todo_lists).map((list) => list.entity);
+}
+
 /** The To-dos page (spec §18.3). */
 export const TODOS_PAGE = 'todos';
 
@@ -116,6 +128,10 @@ export const TODO_FIELDS: Readonly<Record<FieldId, 'apply' | 'mixed'>> = {
   'card:todos.sidebar': 'mixed',
   'card:todos.sidebar_mode': 'mixed',
   'card:todos.sidebar_min_rows': 'mixed',
+  'card:todos.sidebar_list_tabs': 'mixed',
+  'card:todos.sidebar_list_tabs_all': 'mixed',
+  'card:todos.sidebar_list_default': 'mixed',
+  'card:todos.sidebar_list_swipe': 'mixed',
   'card:todos.view_in': 'mixed',
   'card:todos.show_completed': 'mixed',
   'card:todos.show_notes': 'apply',

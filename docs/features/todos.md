@@ -484,8 +484,9 @@ toolbar adds the sidebar button, so each viewer can change it, and their device 
 - Switching between Today and Lists slides the new sidebar content, headings included, in from the
   side of the tab you chose. The tabs stay put. Nothing moves when the system
   asks for less motion or when you open a to-do from a search result.
-- On a touchscreen, swipe sideways across the sidebar to switch modes. Swipe up or down to scroll
-  the list, or hold a to-do in Lists mode before dragging it.
+- On a touchscreen, swipe sideways across the sidebar to switch modes, or between lists where the
+  [list bar](#the-list-bar) swipes. Swipe up or down to scroll the list, or hold a to-do in Lists
+  mode before dragging it.
 - Its top is level with the top of the calendar beside it, its Today and Lists tabs first, and
   its first list, or Today's first section, just under them. Its shaded panel always runs on to
   the bottom of the card.
@@ -522,6 +523,59 @@ toolbar adds the sidebar button, so each viewer can change it, and their device 
 - The viewer's mode is remembered on their device, as the sidebar's open or closed state is when
   the toolbar draws its button. It stays as chosen while the card is open, through the To-dos view
   and a change of layout, in the full-size card too, which remembers nothing after it closes.
+
+### The List Bar
+
+`sidebar_list_tabs` puts a bar of your lists at the top of Lists mode, so a card with many lists
+shows one at a time at the sidebar's full height instead of a line of each. Each list is a disc
+filled with its color, its label in white, or its initial where it has none, its open count on a
+badge at the disc's corner and its name underneath; tap one to show that list alone, or **All** to
+show every list together. On a touchscreen, swipe sideways across
+the list to move to the next list or the one before.
+
+```yaml
+type: custom:calendar-card-pro
+entities:
+  - calendar.family
+todo_lists:
+  - entity: todo.chores
+    color: '#43a047'
+    label: mdi:broom
+    label_type: icon
+  - entity: todo.groceries
+    color: '#fb8c00'
+    label: 🛒
+  - todo.school
+view: month
+todos:
+  sidebar: open
+  sidebar_mode: today
+  sidebar_list_tabs: true
+```
+
+| Option                          | Type    | Default | Description                                                             |
+| ------------------------------- | ------- | ------- | ----------------------------------------------------------------------- |
+| `todos → sidebar_list_tabs`     | boolean | `false` | Whether Lists mode draws the bar                                        |
+| `todos → sidebar_list_tabs_all` | boolean | `true`  | Whether the bar starts with **All**                                     |
+| `todos → sidebar_list_swipe`    | boolean | `true`  | Whether a swipe across Lists mode moves from list to list               |
+| `todos → sidebar_list_default`  | string  | `all`   | What the bar shows until a viewer picks: `all`, or a list's `todo.*` ID |
+
+- The bar shows the lists the [filter](#hiding-lists-with-the-filter) shows, in the order written,
+  and only where two or more are shown. Each target is at least 44 px; where the sidebar is too
+  narrow for all of them in one row, they wrap onto a second row rather than scroll.
+- **Today** and its count always read every list, whichever list the bar shows; the bar belongs
+  to Lists mode alone, so `sidebar_mode: today` still opens the sidebar on Today.
+- With `sidebar_list_swipe`, a swipe across Lists mode moves through the bar, **All** included,
+  and stops at either end. Switching between Today and Lists then takes their tabs; a swipe never
+  does it. Swipe up or down to scroll the list, as always.
+- The list a viewer picks is remembered on their device, like the sidebar's mode, and Reset
+  returns to `sidebar_list_default`. Without **All**, `all` starts on the first list.
+- A search result in another list shows that list for the moment, without changing what the
+  device remembers.
+- The list shown has a white ring around its disc and its name in bold. A theme or card-mod can
+  set the bar's colors: `--calendar-card-todo-tab-all` for **All**'s disc,
+  `--calendar-card-todo-tab-mark` for the marks, `--calendar-card-todo-tab-ring` for the ring, and
+  `--calendar-card-todo-tab-badge` and `--calendar-card-todo-tab-badge-ink` for the count badges.
 
 ### Density & Text
 

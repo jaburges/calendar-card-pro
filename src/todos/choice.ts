@@ -11,6 +11,7 @@ export const TODO_CHOICE_MEMBERS: Required<ChoiceMembers> = {
   surface: (value) => value === 'calendar' || value === 'todos',
   sidebarOpen: (value) => typeof value === 'boolean',
   sidebarMode: (value) => value === 'lists' || value === 'today',
+  sidebarList: (value) => typeof value === 'string',
   hiddenLists: (value) => Array.isArray(value) && value.every((id) => typeof id === 'string'),
   destination: (value) => typeof value === 'string',
   add: (value) => value === 'event' || value === 'todo',

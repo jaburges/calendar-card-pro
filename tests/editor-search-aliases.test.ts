@@ -197,6 +197,12 @@ const FAMILIES: Readonly<Record<string, Family>> = {
     queries: ['zoom', 'dense'],
     todos: true,
   },
+  'todos.sidebar_list_tabs.aliases': {
+    field: 'sidebar_list_tabs',
+    scope: 'card',
+    queries: ['tabs', 'pills'],
+    todos: true,
+  },
   'todos.sidebar_row_height.aliases': {
     field: 'sidebar_row_height',
     scope: 'card',

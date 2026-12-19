@@ -30,6 +30,10 @@ export const TODO_DEFAULTS = {
     sidebar: 'auto',
     sidebar_mode: 'lists',
     sidebar_min_rows: 1,
+    sidebar_list_tabs: false,
+    sidebar_list_tabs_all: true,
+    sidebar_list_swipe: true,
+    sidebar_list_default: 'all',
     sidebar_density: 'default',
     sidebar_list_name_font_size: undefined,
     sidebar_list_name_color: undefined,
@@ -348,8 +352,8 @@ function styleValue(key: string, value: unknown): string | undefined {
 /**
  * The `todos:` block, member by member; a value of the wrong kind reads as the default, with a
  * warning, as `resolveToolbar` reads a typo, so a wall card never looks locked when it is not.
- * `sidebar_min_rows` is rounded down into 1 to 10; a style member is any text that is one CSS
- * value, a length's bare number read as pixels.
+ * `sidebar_min_rows` is rounded down into 1 to 10; `sidebar_list_default` is `all` or a `todo.*`
+ * id; a style member is any text that is one CSS value, a length's bare number read as pixels.
  *
  * @param block - `todos` as written
  * @param warn - Where warnings go
@@ -366,11 +370,15 @@ export function resolveTodos(block: unknown, warn?: Warn): ResolvedTodos {
         ? typeof value === 'number' && Number.isFinite(value)
           ? Math.min(10, Math.max(1, Math.floor(value)))
           : undefined
-        : LENGTHS.has(key) || COLORS.has(key)
-          ? styleValue(key, value)
-          : (CHOICES[key] ?? [true, false]).includes(value)
+        : key === 'sidebar_list_default'
+          ? value === 'all' || isTodoListId(value)
             ? value
-            : undefined;
+            : undefined
+          : LENGTHS.has(key) || COLORS.has(key)
+            ? styleValue(key, value)
+            : (CHOICES[key] ?? [true, false]).includes(value)
+              ? value
+              : undefined;
     if (valid !== undefined) resolved[key] = valid;
     // A style read as pixels or trimmed is what was meant; anything else read otherwise says so.
     const style = LENGTHS.has(key) || COLORS.has(key);

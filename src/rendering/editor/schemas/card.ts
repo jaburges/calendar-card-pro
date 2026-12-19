@@ -10,7 +10,7 @@ import type { HaFormSchema } from '../ha-form';
 import type { SchemaCtx, SubformDef } from '../panels';
 import { blockScope, bool, color, multiSelect, select, text } from './common';
 import { LEGEND_EDITOR_VALUES } from '../normalize';
-import { switcherValues, todoOnly, todosApply, todosMixed } from '../todos';
+import { switcherValues, todoListIds, todoOnly, todosApply, todosMixed } from '../todos';
 
 /** The leading icon of each toolbar button's panel: one icon for every button, not its own. */
 export const TOOLBAR_BUTTON_ICON = mdiButtonCursor;
@@ -133,6 +133,19 @@ export function buildCardSchema(ctx: SchemaCtx): HaFormSchema[] {
                     name: 'sidebar_min_rows',
                     selector: { number: { min: 1, max: 10, step: 1, mode: 'box' as const } },
                   },
+                  // Lists mode's list bar, and what it offers, shows and swipes through.
+                  bool('sidebar_list_tabs'),
+                  bool('sidebar_list_tabs_all'),
+                  {
+                    name: 'sidebar_list_default',
+                    selector: {
+                      entity: {
+                        filter: { domain: 'todo' },
+                        include_entities: todoListIds(ctx.config),
+                      },
+                    },
+                  },
+                  bool('sidebar_list_swipe'),
                   select(ctx.language, 'view_in', TODO_VIEW_VALUES, 'todos.view_in'),
                   bool('show_completed'),
                 ]

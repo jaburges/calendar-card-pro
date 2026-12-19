@@ -832,6 +832,12 @@ export const PAGES: ReadonlyArray<PageDef> = [
           ['card:todos.sidebar', E],
           ['card:todos.sidebar_mode', A],
           ['card:todos.sidebar_min_rows', A],
+          // Lists mode's list bar, a refinement most cards leave off, then what it offers, starts
+          // on and swipes through, each asked for only while the bar is on.
+          ['card:todos.sidebar_list_tabs', A],
+          ['card:todos.sidebar_list_tabs_all', withMode('card:todos.sidebar_list_tabs')],
+          ['card:todos.sidebar_list_default', withMode('card:todos.sidebar_list_tabs')],
+          ['card:todos.sidebar_list_swipe', withMode('card:todos.sidebar_list_tabs')],
           ['card:toolbar.todos', 'reference'],
         ],
       },

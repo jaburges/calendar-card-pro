@@ -1195,13 +1195,17 @@ export function stripToolbarDefaults(
 /**
  * The `todos:` block as the To-dos page's form shows it, on a card with lists: every member at the
  * value the card reads (`todos/config.ts` › `resolveTodos`), so a member the YAML leaves out shows
- * its default, and one of the wrong kind the default the card reads it as.
+ * its default, and one of the wrong kind the default the card reads it as. The list bar's Starting
+ * List shows `all` empty.
  *
  * @param config - Merged configuration
  * @returns The block, every member filled in
  */
 export function todosFormBlock(config: Readonly<Types.Config>): Record<string, unknown> {
-  return { ...resolveTodos(config.todos) };
+  const block: Record<string, unknown> = { ...resolveTodos(config.todos) };
+  // All is the list bar's Starting List left empty, which no entity picker can hold.
+  if (block.sidebar_list_default === 'all') block.sidebar_list_default = undefined;
+  return block;
 }
 
 /**

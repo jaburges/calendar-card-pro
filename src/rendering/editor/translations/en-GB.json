@@ -45,6 +45,7 @@
   "title.helper": "Text with {{ or {% is a Home Assistant template. With the toolbar shown, the title’s size and colour apply to the month.",
   "title_color": "Title Colour",
   "background_color": "Background Colour",
+  "todos.sidebar_list_tabs.helper": "Lists mode shows a bar of your lists, each in its colour with its label and open count. Tap one to show that list alone, at the sidebar’s full height.",
   "todos.sidebar_list_name_color": "List Name Colour",
   "todos.sidebar_list_name_color.helper": "Every list’s name in the sidebar and the list rail. Each list’s rings keep its own colour.",
   "todos.sidebar_todo_color": "To-do Colour",

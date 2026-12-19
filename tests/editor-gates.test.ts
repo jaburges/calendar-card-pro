@@ -1017,13 +1017,14 @@ describe('the universe', () => {
     // gained Lane Rule Width and Lane Rule Color, the line between two lanes. Then every workspace
     // gained Minute Steps (issue #1123). Then Columns and Grid lost Below That, which When Too
     // Narrow's choice now writes alone (backlog item 663). Then every workspace gained the To-dos
-    // page's Show Notes (backlog item 720).
+    // page's Show Notes (backlog item 720). Then every workspace gained the To-dos page's list bar,
+    // its four.
     expect(sizes).toEqual({
-      shared: { card: 175, calendar: 38 },
-      list: { card: 206, calendar: 39 },
-      column: { card: 197, calendar: 38 },
-      grid: { card: 194, calendar: 37 },
-      month: { card: 139, calendar: 31 },
+      shared: { card: 179, calendar: 38 },
+      list: { card: 210, calendar: 39 },
+      column: { card: 201, calendar: 38 },
+      grid: { card: 198, calendar: 37 },
+      month: { card: 143, calendar: 31 },
     });
   });
 

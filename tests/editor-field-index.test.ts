@@ -140,8 +140,9 @@ describe('field ids', () => {
     // item 608). Then the To-dos page's Text & Spacing, its eight (backlog item 605). Then the line
     // between two lanes: Lane Rule Width and Lane Rule Color. Then Taps & Refresh's Minute Steps.
     // Then Columns' and Grid's Below That leave, When Too Narrow writing it alone (backlog item
-    // 663). Then the To-dos page's Show Notes (backlog item 720).
-    expect(EVERY_FIELD.size).toBe(289);
+    // 663). Then the To-dos page's Show Notes (backlog item 720). Then the To-dos page's list bar,
+    // its four: List Bar, Offer All, Starting List and Swipe Between Lists.
+    expect(EVERY_FIELD.size).toBe(293);
   });
 
   it('do not depend on the editor language', () => {

@@ -235,7 +235,7 @@ describe('the list bar left off', () => {
 });
 
 describe('the list bar', () => {
-  it('draws All then each list, in its color, with its label or initial and its count', async () => {
+  it('draws All then each list, a disc in its color with its label or initial, its count and its name', async () => {
     const card = await mount(TABS);
     await measure(card);
     expect(tabs(card)).toEqual(['all', CHORES, SHOPPING, SCHOOL]);
@@ -248,7 +248,17 @@ describe('the list bar', () => {
     expect(tab(CHORES).querySelector('.todo-head-label .label-icon')).not.toBeNull();
     expect(tab(SHOPPING).querySelector('.todo-head-label')?.textContent).toContain('🛒');
     expect(tab(SCHOOL).querySelector('.todo-sb-tab-initial')?.textContent).toBe('S');
-    expect(tab(CHORES).querySelector('.todo-sb-tab-count')?.textContent?.trim()).toBe('3');
+    expect(
+      tab(CHORES).querySelector('.todo-sb-tab-icon > .todo-sb-tab-count')?.textContent?.trim(),
+    ).toBe('3');
+    // Each names its list under its disc, All included.
+    expect($$(card, '.todo-sb-tab-name').map((name) => name.textContent?.trim())).toEqual([
+      'All',
+      'Chores',
+      'Shopping',
+      'School',
+    ]);
+    expect(tab(SHOPPING).querySelector('.todo-sb-tab-icon > .todo-sb-tab-name')).toBeNull();
     expect(tab(CHORES).querySelector('.todo-sb-tab-overdue')).not.toBeNull();
     expect(tab(SHOPPING).querySelector('.todo-sb-tab-overdue')).toBeNull();
     expect($(card, '.todo-sb-tabs')!.getAttribute('role')).toBe('group');

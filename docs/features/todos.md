@@ -527,9 +527,10 @@ toolbar adds the sidebar button, so each viewer can change it, and their device 
 ### The List Bar
 
 `sidebar_list_tabs` puts a bar of your lists at the top of Lists mode, so a card with many lists
-shows one at a time at the sidebar's full height instead of a line of each. Each list is a disc in
-its color with its label, or its initial where it has none, and its open count; tap one to show
-that list alone, or **All** to show every list together. On a touchscreen, swipe sideways across
+shows one at a time at the sidebar's full height instead of a line of each. Each list is a disc
+filled with its color, its label in white, or its initial where it has none, its open count on a
+badge at the disc's corner and its name underneath; tap one to show that list alone, or **All** to
+show every list together. On a touchscreen, swipe sideways across
 the list to move to the next list or the one before.
 
 ```yaml
@@ -571,6 +572,10 @@ todos:
   returns to `sidebar_list_default`. Without **All**, `all` starts on the first list.
 - A search result in another list shows that list for the moment, without changing what the
   device remembers.
+- The list shown has a white ring around its disc and its name in bold. A theme or card-mod can
+  set the bar's colors: `--calendar-card-todo-tab-all` for **All**'s disc,
+  `--calendar-card-todo-tab-mark` for the marks, `--calendar-card-todo-tab-ring` for the ring, and
+  `--calendar-card-todo-tab-badge` and `--calendar-card-todo-tab-badge-ink` for the count badges.
 
 ### Density & Text
 

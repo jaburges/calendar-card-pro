@@ -149,8 +149,9 @@ export function swipeStep(
 }
 
 /**
- * The bar: All, where offered, then each shown list, each a 44px target at least that names its
- * list and its count, the shown one pressed.
+ * The bar: All, where offered, then each shown list, each a 44px target at least: a disc filled
+ * with its color holding its mark, its open count at the disc's corner and its name under it, the
+ * shown one pressed.
  *
  * @param session - The host's session
  * @param lists - The shown lists
@@ -203,7 +204,8 @@ export function renderListTabs(
       title=${name}
       @click=${(ev: MouseEvent) => choose(key, ev.currentTarget as HTMLElement)}
     >
-      <span class="todo-sb-tab-icon">${icon}</span>${badge(count, overdue)}
+      <span class="todo-sb-tab-icon">${icon}${badge(count, overdue)}</span
+      ><span class="todo-sb-tab-name" dir="auto">${name}</span>
     </button>`;
   };
   return html`<div class="todo-sb-tabs" role="group" aria-label=${s.lists}>

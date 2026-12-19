@@ -159,6 +159,8 @@ export const EDITOR_STRINGS: Readonly<Record<string, string>> = {
   'value.text_height': 'Text Height',
   'value.first_calendar_color': "First Calendar's Color",
   'value.list_color': "Each List's Color",
+  'value.all_lists': 'All Lists',
+  'value.first_list': 'First List',
   'value.text_or_calendar_color': 'Text Color, or Calendar Color in Lanes',
   // Day Rule Width while unset: a quiet rule between days where lanes are drawn, none elsewhere.
   'value.lane_day_rule': 'Quiet Rule Beside Lanes',

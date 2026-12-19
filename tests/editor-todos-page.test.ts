@@ -268,6 +268,35 @@ describe('the To-dos page on a card with a list and a calendar', () => {
     });
   });
 
+  it('writes the list bar’s options under Sidebar, and only what was changed', async () => {
+    const editor = await mountEditor(mixed());
+    await goPage(editor, 'todos');
+    await unfoldAll(editor);
+    const folded = (id: string) =>
+      editor
+        .shadowRoot!.querySelector(`[data-setting="${id}"] .setting-value`)
+        ?.textContent?.trim();
+    // Left empty, Starting List names what the bar starts on; the switches show their own state.
+    expect(folded('card:todos.sidebar_list_default')).toBe('All Lists');
+    await changeField(editor, 'card:todos.sidebar_list_tabs', true);
+    await changeField(editor, 'card:todos.sidebar_list_tabs_all', false);
+    expect(folded('card:todos.sidebar_list_default')).toBe('First List');
+    await changeField(editor, 'card:todos.sidebar_list_default', 'todo.chores');
+    await changeField(editor, 'card:todos.sidebar_list_swipe', false);
+    expect(lastConfig(editor)?.todos).toEqual({
+      sidebar_list_tabs: true,
+      sidebar_list_tabs_all: false,
+      sidebar_list_default: 'todo.chores',
+      sidebar_list_swipe: false,
+    });
+    await pressReset(editor, 'card:todos.sidebar_list_default');
+    await changeField(editor, 'card:todos.sidebar_list_swipe', true);
+    expect(lastConfig(editor)?.todos).toEqual({
+      sidebar_list_tabs: true,
+      sidebar_list_tabs_all: false,
+    });
+  });
+
   it('keeps the To-dos view for the full-size card under To-dos View (backlog item 464)', async () => {
     const editor = await mountEditor(mixed());
     await goPage(editor, 'todos');

@@ -12,6 +12,7 @@ import { type EditorWorkspace, viewForWorkspace } from './workspace';
 import type * as Types from '../../config/types';
 import * as ViewConfig from '../../config/view';
 import { isAccentTextSentinel } from '../../utils/entity-colors';
+import * as Helpers from '../../utils/helpers';
 
 /** Resolves one of the editor's own strings by its literal key, with its values. */
 export type Translate = (key: string, values?: Readonly<Record<string, string>>) => string;
@@ -171,6 +172,13 @@ export function unsetWord(
       return t('color.theme.primary_text');
     case 'sidebar_secondary_color':
       return t('color.theme.secondary_text');
+    // Left empty, the list bar starts on All, or on its first list where All is not offered.
+    case 'sidebar_list_default': {
+      const todos: unknown = where.config?.todos;
+      return Helpers.isConfigBlock(todos) && todos.sidebar_list_tabs_all === false
+        ? t('value.first_list')
+        : t('value.all_lists');
+    }
     // Unset, a layout drawing lanes as columns or rows rules its days quietly and any other
     // draws no rule (`ViewConfig.daySeparatorRule`); Layout Defaults reaches both.
     case 'day_separator_width': {
